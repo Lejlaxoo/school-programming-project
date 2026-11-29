@@ -2,6 +2,6 @@
 bear 1 
 grass 10-15
 NormalBush 10
-BerryBush 12
+Berry 12
 rabbit 2-5
 wolf 3

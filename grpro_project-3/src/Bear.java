@@ -12,13 +12,18 @@ private int turnsWithoutHunting = 0;
         if (territoryCenter == null) {
             territoryCenter = world.getLocation(this);
         }
-        }
+    }
+
+    @Override
+    protected int getMeatAmount() {
+        return 6;
+    }
 
     @Override
     public void act(World world) { 
         setTerritoryCenter(world); // Sørger for at gemme startpositionen.
 
-        if (huntEverything(world) || eatBush(world) || eatGrass(world)) {
+        if (eatNearbyCarcass(world) || hunt(world) || eatBush(world) || eatGrass(world)) {
             turnsWithoutHunting = 0; // Bjørnen har spist, så tælleren starter forfra
             return;
         }

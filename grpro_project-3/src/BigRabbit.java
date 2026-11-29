@@ -15,16 +15,24 @@ public class BigRabbit extends Animal {
     }
 
     @Override
+    protected int getMeatAmount() {
+        return 2; 
+    }
+
+    @Override
     public void act(World world) {
-        if(!updateAge(world)) {
-            return; // Afslutter metoden, hvis kaninen er død.
-        }
         if (world.isDay()) {
             wakeUp(world);
         }
          if (!world.isOnTile(this)) {
-            wasNight = world.isNight(); 
+            if(world.isNight()) {
+                wasNight = true;
+            }
             return;
+        }
+
+        if(!updateAge(world)) {
+            return; // Afslutter metoden, hvis kaninen er død.
         }
         
         if(world.isNight() && !hasReproduced) {

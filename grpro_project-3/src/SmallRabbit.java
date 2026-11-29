@@ -2,19 +2,26 @@ import itumulator.world.Location;
 import itumulator.world.World;
 
 public class SmallRabbit extends Animal {
+
+    @Override
+    protected int getMeatAmount() {
+        return 1; // En lille kanin giver 1 kød.
+    }
+
     @Override
     public void act(World world) {
-        if(!updateAge(world)) {
-            return; // Afslutter metoden, hvis kaninen er død.
-        }
-
         if (world.isDay()) {
             wakeUp(world);
         }
-       
-        if (!world.isOnTile(this)) {
-            wasNight = world.isNight(); // skal stå før return, ellers ældes kaninen forkert
+         if (!world.isOnTile(this)) {
+            if(world.isNight()) {
+                wasNight = true;
+            }
             return;
+        }
+
+        if(!updateAge(world)) {
+            return; // Afslutter metoden, hvis kaninen er død.
         }
 
         if(age >= 3){

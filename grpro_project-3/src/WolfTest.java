@@ -4,6 +4,7 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import org.junit.jupiter.api.Test;
@@ -32,7 +33,8 @@ public class WolfTest {
         assertSame(wolf, world.getTile(location)); // Ulven lever efter 9 ture
 
         wolf.act(world); // Tur 10
-        assertNull(world.getTile(location)); // Ulven er fjernet
+        assertFalse(world.contains(wolf));
+        assertInstanceOf(Carcass.class, world.getTile(location));
     }
 
     @Test 
@@ -455,5 +457,24 @@ public class WolfTest {
         Wolf baby = pack.getWolves().get(1);
         assertTrue(baby.isBaby());
         assertTrue(world.getSurroundingTiles(denLocation) .contains(world.getLocation(baby))); // Ungen står på et nabofelt til hulen
+    }
+
+    @Test
+    public void wolfEatsCarcass() {
+        World world = new World(2);
+        Wolf wolf = new Wolf();
+        Carcass carcass = new Carcass(2);
+
+        Location carcassLocation = new Location(0, 0);
+        world.setTile(carcassLocation, carcass);
+        world.setTile(new Location(1, 0), wolf); // Ulven står ved siden af ådslet.
+        world.setDay();
+
+        double energyBefore = wolf.energy;
+        wolf.act(world); 
+
+        assertFalse(world.contains(carcass)); // Ådslet er spist.
+        assertEquals(carcassLocation, world.getLocation(wolf)); // Ulven flyttede hen til feltet.
+        assertEquals(energyBefore + 2, wolf.energy); // Ulven fik 2 ekstra energi.
     }
 }

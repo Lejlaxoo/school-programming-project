@@ -15,16 +15,19 @@ public abstract class Animal implements Actor {
         this.age = 0; 
         this.energy = 10; 
         this.hole = null;
-    }
+    }  
 
     @Override 
     public abstract void act(World world);
+
+    protected abstract int getMeatAmount(); // Hvert dyr angiver sin egen meatamount.
+
 
     public boolean updateAge(World world) {
         if (world.isDay() && wasNight) { // Hvis det er dag nu, og det var nat ved sidste tur, er en ny dag begyndt.
             age++; // Kaninen bliver ældre med 1 år.
             if(age >= 12) {
-            world.delete(this); // Fjerner kaninen fra verdenen, hvis den er 12 år eller ældre.
+            die(world); // kaninen dør og efterlader et ådslet, hvsi den står på kortet
             return false; // Afslutter metoden, så der ikke udføres yderligere handlinger for denne tur.
             }
     
@@ -64,39 +67,39 @@ public abstract class Animal implements Actor {
         return false;
     }
 
-    public boolean hunt(World world){
-        Location location = world.getLocation(this);
-        for(Location surroundingTile : world.getSurroundingTiles(location)){
-            Object prey = world.getTile(surroundingTile);
-        
-            if (prey instanceof SmallRabbit || prey instanceof BigRabbit || (this instanceof Bear && prey instanceof Wolf)) {
-                world.delete(prey);
+    public boolean hunt(World world) {
+        Location location = world.getLocation(this); // Find jægerens felt.
+
+        for (Location surroundingTile : world.getSurroundingTiles(location)) {
+            Object prey = world.getTile(surroundingTile); 
+
+            boolean isRabbit = prey instanceof SmallRabbit || prey instanceof BigRabbit;
+            boolean isBear = this instanceof Bear; // Er jægeren en bjørn?
+
+            // Begge kan jage kaniner. Bjørnen kan også jage andre dyr.
+            if (isRabbit || (isBear && prey instanceof Animal)) {
+                Animal animal = (Animal) prey;
+                Carcass carcass = animal.die(world); // byttet dørog efterlader et
+                eatCarcass(world, carcass);
                 world.move(this, surroundingTile);
-                this.energy++;
-                return true;
-            }
+
+                return true; // Jægeren har fanget et dyr.
+            }   
         }
-        return false; // ingen kanin på nabofleterne
+
+        return false; // Ingen af nabofelterne havde et dyr, jægeren kunne fange.
     }
     
-public boolean huntEverything(World world) { // Bjørnens jagtmetode, hvor den kan spise alle dyr.
-    Location location = world.getLocation(this);
+    public Carcass die(World world) {
 
-    for (Location surroundingTile : world.getSurroundingTiles(location)) {
-        Object prey = world.getTile(surroundingTile);
+        Location location = world.getLocation(this); // Gem dyrets felt.
+        int meat= getMeatAmount(); // find dyrets kødmængde 
+        Carcass carcass = new Carcass(meat); // lav et ådsel med den mængde
 
-        if (prey instanceof Animal && prey != this) {     // Bjørnen kan spise alle dyr, der arver fra Animal.
-            world.delete(prey);
-            world.move(this, surroundingTile);
-            this.energy += 2; // Bjørnen får energi af at spise.
-            return true;
-        }
-    }
-    return false;
-}
+        world.delete(this);               // Fjern dyret.
+        world.setTile(location, carcass); // Læg ådslet på samme felt.
 
-    public void die(World world){
-       world.delete(this);
+        return carcass; // Giv ådslet tilbage til hunt().
     }
 
 
@@ -109,13 +112,13 @@ public boolean huntEverything(World world) { // Bjørnens jagtmetode, hvor den k
             energy = 2;
         } else {
             energy = 0;
-            world.delete(this);
+            die(world);
         }
     }
 
     public void holeDigging(World world){
         if(hole != null) {
-          return; // Kaninen har allerede et kaninhul, så den kan ikke grave et nyt.  
+            return; // Kaninen har allerede et kaninhul, så den kan ikke grave et nyt.  
         } 
         
 
@@ -124,12 +127,12 @@ public boolean huntEverything(World world) { // Bjørnens jagtmetode, hvor den k
         if (world.containsNonBlocking(location)) {
             Object thing = world.getNonBlocking(location); // "thing" er navnet på det non-blocking object, der ligger på samme felt, fx thing kan peger på græs hvis der ligger græs der
             
-             if (thing instanceof Hole hole) { // her sprøge vi om obejkete er et kaninenhul, hvis det er et hul, så bruger kaninen det og hvis det er fx græs sletter koden det og graver et nyt hul
+            if (thing instanceof Hole hole) { // her sprøge vi om obejkete er et kaninenhul, hvis det er et hul, så bruger kaninen det og hvis det er fx græs sletter koden det og graver et nyt hul
                 this.hole = hole;
                 addHole(hole);
                 return;
             }
-              world.delete(thing);
+            world.delete(thing);
         }
 
         Hole newHole = new Hole(); // Opretter et nyt kaninhul hvis nu tile slet ikke havde en non-blocking objekt
@@ -149,7 +152,7 @@ public boolean huntEverything(World world) { // Bjørnens jagtmetode, hvor den k
              hole = Holes.get(random.nextInt(Holes.size()));
         } else {
             holeDigging(world); // Hvis der ikke er nogen kaninhuller, graver kaninen et nyt. hvis kaninen skal grave, sender findRabbitHole verdenen videre til holdSigging.
-     } 
+        } 
     } 
 
     public static void addHole(Hole hole) { // tilføjer kun hullet hvis listen ikke allerede indeholder det
@@ -168,15 +171,14 @@ public boolean huntEverything(World world) { // Bjørnens jagtmetode, hvor den k
     public void moveTowardHole(World world) {
         if (hole == null) {
             return;
-    }
+        }
     
         Location rabbitLocation = world.getLocation(this); // vi henter kaninens koordinater
         Location holeLocation = world.getLocation(hole); // vi henter hullets koordinator
 
-        Set<Location> locations =
-            world.getEmptySurroundingTiles(rabbitLocation); // henter alle de tommer nabofleter omkring kaninen 
+        Set<Location> locations = world.getEmptySurroundingTiles(rabbitLocation); // henter alle de tommer nabofleter omkring kaninen 
 
-    for (Location surreoundingTileLocation : locations) { // for hver location i locations:
+        for (Location surreoundingTileLocation : locations) { // for hver location i locations:
             if ((holeLocation.getX() > rabbitLocation.getX() && surreoundingTileLocation.getX() > rabbitLocation.getX()) || (holeLocation.getX() < rabbitLocation.getX() && surreoundingTileLocation.getX() < rabbitLocation.getX()) ||
             (holeLocation.getY() > rabbitLocation.getY() && surreoundingTileLocation.getY() > rabbitLocation.getY()) || (holeLocation.getY() < rabbitLocation.getY() && surreoundingTileLocation.getY() < rabbitLocation.getY())) { 
             // if spørge føre det her nabofelt kaninen i retning af hullet på mindst 1 akse? 
@@ -216,6 +218,34 @@ public boolean huntEverything(World world) { // Bjørnens jagtmetode, hvor den k
                 // Hvis der fx er to ledige felter, sætter koden kaninen på det første felt, løkken får fat i. Hvis der 0 ledige felter, kører løkken ikke, og kaninen forbliver i hullet.
             }
         }
+    }
+
+    protected void eatCarcass(World world, Carcass carcass) {
+        int meat = carcass.getMeat(); // find ud af, hvor meget kød der er.
+
+        if (this instanceof Bear) {
+            energy += meat * 2; // Bjørnen får dobbelt energi.
+        } else {
+            energy += meat; 
+        }
+
+        world.delete(carcass); // Hele ådslet er spist.
+    }
+
+    protected boolean eatNearbyCarcass(World world) {
+        Location location = world.getLocation(this); // Find rovdyrets felt.
+
+        for (Location neighbor : world.getSurroundingTiles(location)) {
+            Object object = world.getTile(neighbor);
+
+            if (object instanceof Carcass carcass) {
+                eatCarcass(world, carcass); // Spis ådslet på nabofeltet.
+                world.move(this, neighbor); // Flyt til feltet, der nu er ledigt.
+                return true;
+            }   
+        }
+
+        return false; // Der ligger intet ådsel på nabofelterne.
     }
 }
 

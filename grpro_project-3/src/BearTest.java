@@ -15,6 +15,7 @@ public class BearTest {
         checkHunt(new Bear());
     }
 
+
     private void checkHunt(Animal prey) {
         World world = new World(2);
         Bear bear = new Bear();
@@ -29,7 +30,7 @@ public class BearTest {
 
         assertFalse(world.contains(prey)); // Byttet er fjernet
         assertSame(bear, world.getTile(preyLocation)); // Bjørnen overtager feltet
-        assertEquals(energyBefore + 2.0, bear.energy);
+        assertEquals(energyBefore + prey.getMeatAmount() * 2, bear.energy);
     }
 
     @Test
@@ -152,5 +153,23 @@ public class BearTest {
         world.setDay();
         bear.act(world);
         assertFalse(world.contains(bear)); // Fjernes på den tiende dagtur
+    }
+
+    @Test
+    public void bearEatsCarcass() {
+        World world = new World(2);
+        Bear bear = new Bear();
+        Carcass carcass = new Carcass(2); // Ådslet har 2 kød.
+
+        Location carcassLocation = new Location(0, 0);
+        world.setTile(carcassLocation, carcass);
+        world.setTile(new Location(1, 0), bear); // Bjørnen står ved siden af.
+
+        double energyBefore = bear.energy;
+        bear.act(world);
+
+        assertFalse(world.contains(carcass)); // Ådslet er spist.
+        assertEquals(carcassLocation, world.getLocation(bear)); // Bjørnen flyttede hen til ådslet.
+        assertEquals(energyBefore + 4, bear.energy); // Bjørnen får 2 × 2 energi.
     }
 }

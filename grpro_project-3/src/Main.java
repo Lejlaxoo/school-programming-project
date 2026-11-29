@@ -20,6 +20,7 @@ public class Main {
         List<Location> bearLocations = new ArrayList<>();
         int normalBushCount = 0;
         int berryBushCount = 0;
+        int carcassCount = 0;
 
         Random random = new Random(); 
         try (Scanner scanner = new Scanner(new File("Data/Love.txt"))) {
@@ -47,7 +48,11 @@ public class Main {
                     wolfPackSizes.add(count);
                 }  else if (type.equals("bear")) {
 
-                    String coordinates = scanner.nextLine();
+                    String coordinates = "";
+                    
+                    if(scanner.hasNextLine()) {
+                        coordinates = scanner.nextLine();
+                    }
 
                     if (coordinates.indexOf('(') != -1 &&
                     coordinates.indexOf(',') != -1 &&
@@ -78,8 +83,10 @@ public class Main {
 
                 } else if (type.equals("normalBush")) {
                     normalBushCount = count;
-                } else if (type.equals("berryBush")) {
+                } else if (type.equals("berry")) {
                     berryBushCount = count;
+                } else if (type.equals("carcass")) {
+                    carcassCount = count;
                 }
             }
 
@@ -107,6 +114,12 @@ public class Main {
 
         }
         p.setDisplayInformation( Grass.class, new DisplayInformation(new Color(1, 142, 66), "grass")); 
+
+        for (Location bearLocation : bearLocations) {
+            if (bearLocation != null && w.isTileEmpty(bearLocation)) {
+                w.setTile(bearLocation, new Bear()); // Placér bjørnen på dens faste felt.
+            }
+        }
 
         for (int i = 0; i < rabbitCount; i++) {
             int x = random.nextInt(size);
@@ -146,97 +159,104 @@ public class Main {
         for (int packSize : wolfPackSizes) {
         WolfPack pack = new WolfPack(); // Opretter én ny flok for denne inputlinje.
       
-        for (int i = 0; i < packSize; i++) {
-        int x = random.nextInt(size);
-        int y = random.nextInt(size);
+            for (int i = 0; i < packSize; i++) {
+                int x = random.nextInt(size);
+                int y = random.nextInt(size);
 
-        Location randomLocation = new Location(x, y);
+                Location randomLocation = new Location(x, y);
 
-        while (!w.isTileEmpty(randomLocation) || w.containsNonBlocking(randomLocation)) { // Finder et ledigt felt.
-            x = random.nextInt(size);
-            y = random.nextInt(size);
+            while (!w.isTileEmpty(randomLocation) || w.containsNonBlocking(randomLocation)) { // Finder et ledigt felt.
+                x = random.nextInt(size);
+                y = random.nextInt(size);
 
-            randomLocation = new Location(x, y);
+                randomLocation = new Location(x, y);
+            }
+
+            Wolf wolf = new Wolf(pack); // Opretter ulven i den fælles flok.
+
+            w.setTile(randomLocation, wolf); // Placerer ulven i verden.
+            }
         }
-
-        Wolf wolf = new Wolf(pack); // Opretter ulven i den fælles flok.
-
-        w.setTile(randomLocation, wolf); // Placerer ulven i verden.
-    }
-}
         p.setDisplayInformation( Wolf.class, new DisplayInformation(Color.BLACK, "wolf"));
         p.setDisplayInformation( Hole.class, new DisplayInformation(Color.BLACK, "hole"));
         
         for (Location bearLocation : bearLocations) {
 
-    if (bearLocation == null) {
+            if (bearLocation == null) {
 
-        int x = random.nextInt(size);
-        int y = random.nextInt(size);
+                int x = random.nextInt(size);
+                int y = random.nextInt(size);
 
-        Location randomLocation = new Location(x, y);
+                Location randomLocation = new Location(x, y);
 
-        while (!w.isTileEmpty(randomLocation) ||
-                w.containsNonBlocking(randomLocation)) {
+                while (!w.isTileEmpty(randomLocation) || w.containsNonBlocking(randomLocation)) {
+                    x = random.nextInt(size);
+                    y = random.nextInt(size);
 
-            x = random.nextInt(size);
-            y = random.nextInt(size);
+                    randomLocation = new Location(x, y);
+                }
 
-            randomLocation = new Location(x, y);
+                w.setTile(randomLocation, new Bear());
+
+            } 
         }
-
-        w.setTile(randomLocation, new Bear());
-
-    } else {
-
-        if (w.isTileEmpty(bearLocation) &&
-                !w.containsNonBlocking(bearLocation)) {
-
-            w.setTile(bearLocation, new Bear());
-
-        } else {
-            System.out.println("Bjørnens position er optaget");
-        }
-    }
-}
+        
         p.setDisplayInformation(Bear.class, new DisplayInformation(Color.WHITE, "bear"));
 
 
         for (int i = 0; i < normalBushCount; i++) {
-    int x = random.nextInt(size);
-    int y = random.nextInt(size);
+            int x = random.nextInt(size);
+            int y = random.nextInt(size);
 
-    Location randomLocation = new Location(x, y);
+            Location randomLocation = new Location(x, y);
 
-    while (!w.isTileEmpty(randomLocation) || w.containsNonBlocking(randomLocation)) {
-        x = random.nextInt(size);
-        y = random.nextInt(size);
-        randomLocation = new Location(x, y);
-    }
+            while (!w.isTileEmpty(randomLocation) || w.containsNonBlocking(randomLocation)) {
+                x = random.nextInt(size);
+                y = random.nextInt(size);
+                randomLocation = new Location(x, y);
+            }
 
-    w.setTile(randomLocation, new NormalBush());
-}
-p.setDisplayInformation(NormalBush.class, new DisplayInformation(Color.GREEN, "bush"));
+            w.setTile(randomLocation, new NormalBush());
+        }
+        
+        p.setDisplayInformation(NormalBush.class, new DisplayInformation(Color.GREEN, "bush"));
 
-for (int i = 0; i < berryBushCount; i++) {
-    int x = random.nextInt(size);
-    int y = random.nextInt(size);
+        for (int i = 0; i < berryBushCount; i++) {
+            int x = random.nextInt(size);
+            int y = random.nextInt(size);
 
-    Location randomLocation = new Location(x, y);
+            Location randomLocation = new Location(x, y);
 
-   while (!w.isTileEmpty(randomLocation) || w.containsNonBlocking(randomLocation)) {
-        x = random.nextInt(size);
-        y = random.nextInt(size);
-        randomLocation = new Location(x, y);
-    }
+            while (!w.isTileEmpty(randomLocation) || w.containsNonBlocking(randomLocation)) {
+                x = random.nextInt(size);
+                y = random.nextInt(size);
+                randomLocation = new Location(x, y);
+            }
 
-   w.setTile(randomLocation, new BerryBush());
-}
-p.setDisplayInformation(BerryBush.class, new DisplayInformation(Color.GREEN, "bush-berries"));
+            w.setTile(randomLocation, new BerryBush());
+        }
+    
+        p.setDisplayInformation(BerryBush.class, new DisplayInformation(Color.GREEN, "bush-berries"));
        
-p.show();
+        for (int i = 0; i < carcassCount; i++) {
+            int x = random.nextInt(size);
+            int y = random.nextInt(size); 
+            Location randomLocation = new Location(x, y);
 
-}
+            while (!w.isTileEmpty(randomLocation)||w.containsNonBlocking(randomLocation)) {
+                x = random.nextInt(size);
+                y = random.nextInt(size);
+                randomLocation = new Location(x, y);
+            }
+
+            w.setTile(randomLocation, new Carcass()); // Placerer carcass på et tilfældigt tile i verdenen
+
+        }
+        p.setDisplayInformation( Carcass.class, new DisplayInformation(Color.BLUE, "carcass"));
+
+        p.show();
+
+    }
         
 
     private static int getRandomCount(String range, Random random) {
@@ -247,8 +267,8 @@ p.show();
     }
 
     private static void holeDigging(World world, Location place) { // kaninen hul der allerede ligger på kortet når stimulation begynder og kan kaniner bruger det her hul til fx sove
-       Hole hole = new Hole();
-     world.setTile(place, hole);
+        Hole hole = new Hole();
+        world.setTile(place, hole);
         Animal.addHole(hole);
     } 
 

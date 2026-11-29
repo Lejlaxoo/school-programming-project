@@ -3,14 +3,6 @@ import static org.junit.jupiter.api.Assertions.*;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNull;
-import static org.junit.jupiter.api.Assertions.assertTrue;
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertSame;
-import static org.junit.jupiter.api.Assertions.assertNotNull;
-
-
 import itumulator.world.Location;
 import itumulator.world.World;
 
@@ -34,7 +26,8 @@ public class RabbitTest {
 
         bigrabbit.act(world); 
 
-        assertNull(world.getTile(location));
+        assertFalse(world.contains(bigrabbit));
+        assertInstanceOf(Carcass.class, world.getTile(location));
     }
 
     @Test 
@@ -72,7 +65,8 @@ public class RabbitTest {
         assertSame(rabbit, world.getTile(location)); // Lever efter anden dagtur
 
         rabbit.act(world);
-        assertNull(world.getTile(location)); // Fjernes på tredje dagtur
+        assertInstanceOf(Carcass.class, world.getTile(location));
+        assertFalse((world.contains(rabbit)));
     }
 
     @Test 
@@ -86,7 +80,8 @@ public class RabbitTest {
 
         rabbit.act(world);
 
-        assertNull(world.getTile(location));
+        assertFalse(world.contains(rabbit));
+        assertInstanceOf(Carcass.class, world.getTile(location));
 
     }
 

@@ -10,12 +10,11 @@ import java.util.Set;
 public class Grass implements Actor, NonBlocking {
 
     @Override
-    public void act(World world) {
+    public void act(World world) { // den her actmetode, er til at græsset sprede sig.
 
         Location location = world.getLocation(this); // vi fider den Tile hvor græsset står
 
-        Set<Location> emptyLocations =
-                world.getEmptySurroundingTiles(location); // samler all Surrounding tiles som er tomme
+        Set<Location> emptyLocations = world.getEmptySurroundingTiles(location); // samler all Surrounding tiles som er tomme
 
         if (!emptyLocations.isEmpty()) { // hvis settet indeholder mindst et felt..
 
@@ -23,8 +22,7 @@ public class Grass implements Actor, NonBlocking {
 
             Random random = new Random();
 
-            Location randomLocation =
-                    locations.get(random.nextInt(locations.size())); // vi henter en random Tile, fra de Tiles der er i listen.
+            Location randomLocation = locations.get(random.nextInt(locations.size())); // vi henter en random Tile, fra de Tiles der er i listen.
 
             // Plant kun, hvis feltet har plads til græs.
             if (!world.containsNonBlocking(randomLocation)) {

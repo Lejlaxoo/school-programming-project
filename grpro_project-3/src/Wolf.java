@@ -26,6 +26,11 @@ public class Wolf extends Animal {
     }
 
     @Override
+    protected int getMeatAmount() {
+        return 4; 
+    }
+
+    @Override
     public void act(World world) {
         if (!world.contains(this)) {
             return;
@@ -55,7 +60,7 @@ public class Wolf extends Animal {
             return; // Ulven var allerede tæt nok på hulen.
         }
 
-        if (hunt(world)) {
+        if (eatNearbyCarcass(world) || hunt(world)) {
             mealCount();
             return;
         }
@@ -272,9 +277,10 @@ public class Wolf extends Animal {
                         die(world);
                     }
 
-                    world.delete(rabbit);
+                    Animal prey = (Animal) rabbit; // bruger kanin som en animal, sp vi kan kalde die()
+                    Carcass carcass = prey.die(world); // kanin dør og efterlader ådsel
+                    winner.eatCarcass(world, carcass); 
                     world.move(winner, rabbitLocation);
-                    winner.energy++;
                     winner.mealCount();
                     return true;
                 }
