@@ -1,14 +1,26 @@
 import itumulator.simulator.Actor;
 import itumulator.world.World;
+import itumulator.world.Location;
 
 public class Carcass implements Actor {
     private int meat; // hvr meget kød der er i ådslet
     private int fresh = 3; // ådslet ligger i tre dagture
     private boolean wasDay = false; // Holder styr på, om det allerede er dag
-    
+    private Fungi fungi = null; // Svampen, der lever inde i ådslet.
+
     public Carcass() {
         meat = 1; // kødemængden for at ådsel
     }
+
+      public boolean hasFungi() {
+    return fungi != null;
+    } 
+
+    public void setFungi(Fungi fungi) { // Gemmer en svamp inde i ådslet.
+         if (this.fungi == null) {
+        this.fungi = fungi;
+    }
+}
 
     public Carcass(int amount ) { // hvor meget køde får en ådsel 
         if (amount <= 0) { // Kontrollerer, at ådslet får mindst 1 enhed kød.
@@ -37,7 +49,11 @@ public class Carcass implements Actor {
         if(world.isDay() && !wasDay) {  // Kontrollerer, om det er dag, og om det ikke allerede er registreret som dag.
             fresh --;
             if (isExpired()) {  // Hvis ådslets levetid er udløbet, fjernes det fra verdenen.
+                Location location = world.getLocation(this);
                 world.delete(this);
+                if (fungi != null) {
+                     world.setTile(location, fungi);
+                }
                 return;
             }
         }
