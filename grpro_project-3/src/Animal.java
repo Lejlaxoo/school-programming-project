@@ -80,6 +80,10 @@ public abstract class Animal implements Actor {
             if (isRabbit || (isBear && prey instanceof Animal)) {
                 Animal animal = (Animal) prey;
                 Carcass carcass = animal.die(world); // byttet dørog efterlader et
+
+                 if (carcass == null) { // Kontrollerer, at der blev oprettet et ådsel.
+                continue;
+            }
                 eatCarcass(world, carcass);
                 world.move(this, surroundingTile);
 
@@ -91,17 +95,30 @@ public abstract class Animal implements Actor {
     }
     
     public Carcass die(World world) {
-
-        Location location = world.getLocation(this); // Gem dyrets felt.
-        int meat= getMeatAmount(); // find dyrets kødmængde 
-        Carcass carcass = new Carcass(meat); // lav et ådsel med den mængde
-
-        world.delete(this);               // Fjern dyret.
-        world.setTile(location, carcass); // Læg ådslet på samme felt.
-
-        return carcass; // Giv ådslet tilbage til hunt().
+    if (!world.contains(this)) { // Undgå at det samme dyr dør flere gange.
+        return null;
     }
 
+    Location location;
+    if (world.isOnTile(this)) {  // Hvis dyret stadig står på kortet, gemmes dets placering.
+        location = world.getLocation(this);
+    } else {
+        if (hole != null && world.contains(hole)) {  // Hvis dyret sover i sit hul, bruges hullets placering.
+            location = world.getLocation(hole);
+        } else {
+            world.delete(this);
+            return null;
+        }
+    }
+
+    int meat = getMeatAmount(); // Find dyrets kødmængde.
+    Carcass carcass = new Carcass(meat); // Lav et ådsel med den mængde.
+
+    world.delete(this); // Fjern dyret.
+    world.setTile(location, carcass); // Læg ådslet på samme felt.
+
+    return carcass; // Giv ådslet tilbage til hunt().
+}
 
     public void updateEnergy(World world) {
         if ( age >= 1 && age <= 5) {
@@ -221,6 +238,9 @@ public abstract class Animal implements Actor {
     }
 
     protected void eatCarcass(World world, Carcass carcass) {
+     if (carcass == null || !world.contains(carcass)) {  // Kontrollerer, om ådslet findes i verdenen.
+        return; // Stopper, hvis ådslet ikke findes.
+    }
         int meat = carcass.getMeat(); // find ud af, hvor meget kød der er.
 
         if (this instanceof Bear) {
@@ -233,6 +253,10 @@ public abstract class Animal implements Actor {
     }
 
     protected boolean eatNearbyCarcass(World world) {
+         if (!world.isOnTile(this)) {
+        return false;
+    }
+
         Location location = world.getLocation(this); // Find rovdyrets felt.
 
         for (Location neighbor : world.getSurroundingTiles(location)) {
@@ -244,7 +268,6 @@ public abstract class Animal implements Actor {
                 return true;
             }   
         }
-
         return false; // Der ligger intet ådsel på nabofelterne.
     }
 }
