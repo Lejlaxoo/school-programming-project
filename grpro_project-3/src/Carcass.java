@@ -24,9 +24,7 @@ public class Carcass implements Actor {
 
     public Carcass(int amount ) { // hvor meget køde får en ådsel 
         if (amount <= 0) { // Kontrollerer, at ådslet får mindst 1 enhed kød.
-            throw new IllegalArgumentException(
-                "Et ådsel skal have mindst 1 enhed kød."
-            );
+            throw new IllegalArgumentException("Et ådsel skal have mindst 1 enhed kød.");
         }
         meat = amount; 
     }

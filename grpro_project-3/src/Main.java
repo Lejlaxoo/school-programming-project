@@ -21,15 +21,20 @@ public class Main {
         int normalBushCount = 0;
         int berryBushCount = 0;
         int carcassCount = 0;
+        int carcassWithFungiCount = 0;
 
         Random random = new Random(); 
-        try (Scanner scanner = new Scanner(new File("Data/Love.txt"))) {
+        try (Scanner scanner = new Scanner(new File("Data/Tema3/tf3-1a.txt"))) {
             size = scanner.nextInt();
             scanner.nextLine();
 
             while (scanner.hasNext()) {
                 String type = scanner.next();   // fx "grass", "burrow" eller "rabbit"
                 String range = scanner.next();  // fx "3-5" eller "4"
+                boolean hasFungi = type.equals("carcass") && range.equals("fungi");
+                if (hasFungi) {
+                    range = scanner.next();
+                }
 
                 int count;
                 if (range.contains("-")) {
@@ -86,7 +91,11 @@ public class Main {
                 } else if (type.equals("berry")) {
                     berryBushCount = count;
                 } else if (type.equals("carcass")) {
-                    carcassCount = count;
+                    if (hasFungi) {
+                        carcassWithFungiCount += count;
+                    } else {
+                        carcassCount += count;
+                    }
                 }
             }
 
@@ -238,7 +247,7 @@ public class Main {
     
         p.setDisplayInformation(BerryBush.class, new DisplayInformation(Color.GREEN, "bush-berries"));
        
-        for (int i = 0; i < carcassCount; i++) {
+        for (int i = 0; i < carcassCount + carcassWithFungiCount; i++) {
             int x = random.nextInt(size);
             int y = random.nextInt(size); 
             Location randomLocation = new Location(x, y);
@@ -248,11 +257,15 @@ public class Main {
                 y = random.nextInt(size);
                 randomLocation = new Location(x, y);
             }
-
-            w.setTile(randomLocation, new Carcass()); // Placerer carcass på et tilfældigt tile i verdenen
+            Carcass carcass = new Carcass();
+            if (i >= carcassCount) {
+                carcass.setFungi(new Fungi(carcass.getMeat()));
+            }
+            w.setTile(randomLocation, carcass); // Placerer carcass på et tilfældigt tile i verdenen
 
         }
         p.setDisplayInformation( Carcass.class, new DisplayInformation(Color.BLUE, "carcass"));
+        p.setDisplayInformation(Fungi.class, new DisplayInformation(Color.WHITE, "fungi"));
 
         p.show();
 
