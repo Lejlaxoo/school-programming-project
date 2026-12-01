@@ -24,7 +24,7 @@ public class Main {
         int carcassWithFungiCount = 0;
 
         Random random = new Random(); 
-        try (Scanner scanner = new Scanner(new File("Data/Tema3/tf3-1a.txt"))) {
+        try (Scanner scanner = new Scanner(new File("Data/demo-heleVerden.txt"))) {
             size = scanner.nextInt();
             scanner.nextLine();
 
@@ -228,8 +228,6 @@ public class Main {
             w.setTile(randomLocation, new NormalBush());
         }
         
-        p.setDisplayInformation(NormalBush.class, new DisplayInformation(Color.GREEN, "bush"));
-
         for (int i = 0; i < berryBushCount; i++) {
             int x = random.nextInt(size);
             int y = random.nextInt(size);
@@ -244,9 +242,7 @@ public class Main {
 
             w.setTile(randomLocation, new BerryBush());
         }
-    
-        p.setDisplayInformation(BerryBush.class, new DisplayInformation(Color.GREEN, "bush-berries"));
-       
+           
         for (int i = 0; i < carcassCount + carcassWithFungiCount; i++) {
             int x = random.nextInt(size);
             int y = random.nextInt(size); 

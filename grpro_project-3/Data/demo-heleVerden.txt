@@ -1,0 +1,10 @@
+10
+grass 10-12
+rabbit 5-8
+burrow 3
+wolf 3
+bear 1
+normalBush 5
+berry 10
+carcass 4
+carcass fungi 2

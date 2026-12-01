@@ -32,17 +32,20 @@ private int turnsWithoutHunting = 0;
             turnsWithoutHunting++;
 
             if (turnsWithoutHunting >= 10) {
-            die(world);
-            return;
-        }
+                die(world);
+                return;
+            }
         }
 
-        
-            if (turnsWithoutHunting >= 3) { // Hvis bjørnen har været sulten i mindst 3 dagture, må den bevæge sig frit for at lede efter mad.
-                 moveRandomly(world);
-            } else {
-                 moveWithinTerritory(world);
-            }
+        if (turnsWithoutHunting >= 3) { // Hvis bjørnen har været sulten i mindst 3 dagture, må den bevæge sig frit for at lede efter mad.
+                    moveRandomly(world);
+        } else {
+                    moveWithinTerritory(world);
+        }
+
+        if (eatGrass(world)) {
+            turnsWithoutHunting = 0;
+        }
 
     } 
     private void moveWithinTerritory(World world) {  // Flytter bjørnen tilfældigt inden for dens territorium.
@@ -53,34 +56,37 @@ private int turnsWithoutHunting = 0;
                 int yDistance = location.getY() - territoryCenter.getY();
 
                     if (xDistance < 0) {
-                     xDistance = -xDistance;
+                        xDistance = -xDistance;
                     }
 
                     if (yDistance < 0) {
-                     yDistance = -yDistance;
+                        yDistance = -yDistance;
                     } 
                    
                     if (xDistance <= TERRITORY_RADIUS && yDistance <= TERRITORY_RADIUS) {  // Kontrollerer, om feltet er inden for territoriets radius.
-                     world.move(this, location);
-                     return;
+                        world.move(this, location);
+                        return;
                     }
             } 
     } 
     private boolean eatBush(World world) {
-        Location location = world.getLocation(this);
-        Object food = world.getNonBlocking(location);
+        Location bearLocation = world.getLocation(this);
 
-         if (food instanceof Bush bush) {
-             if (bush.eat()) {
-             energy += bush.getEnergyValue();
- 
-             if (!bush.isBerryBush()) { // Normalbusken forsvinder efter spisning.
-             world.delete(bush);
+        for (Location neighbor : world.getSurroundingTiles(bearLocation)) {
+            Object food = world.getTile(neighbor);
+
+            if (food instanceof Bush bush && bush.eat()) {
+                energy += bush.getEnergyValue();
+
+                if (!bush.isBerryBush()) {
+                    world.delete(bush); // En almindelig busk forsvinder, når den spises.
+                } 
+                
+                return true; // Bjørnen spiser fra én busk pr. tur.
             }
-            return true;
         }
+
+        return false;
     }
-    return false;
-}
 } 
 

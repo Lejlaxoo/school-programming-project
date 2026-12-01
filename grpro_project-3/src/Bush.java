@@ -1,8 +1,11 @@
+import itumulator.executable.DisplayInformation;
 import itumulator.simulator.Actor;
-import itumulator.world.NonBlocking;
 import itumulator.world.World; 
+import java.awt.Color;
+import itumulator.executable.DisplayInformation;
+import itumulator.executable.DynamicDisplayInformationProvider;
 
-public class Bush implements Actor, NonBlocking {
+public class Bush implements Actor, DynamicDisplayInformationProvider  {
     private boolean isBerryBush;
     private int berries = 3;
     private int turnsSinceRegrowth = 0; // Tæller, hvor mange ture der er gået, siden bærbusken sidst har fået et nyt bær.
@@ -39,6 +42,16 @@ public class Bush implements Actor, NonBlocking {
      public boolean isBerryBush() {
         return isBerryBush;
     }
-} 
+
+    @Override
+    public DisplayInformation getInformation() {
+        if (isBerryBush && berries > 0) {
+            return new DisplayInformation(Color.GREEN, "bush-berries");
+        }
+
+        return new DisplayInformation(Color.GREEN, "bush");
+    }
+}
+
 
 

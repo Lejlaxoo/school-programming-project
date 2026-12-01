@@ -1,9 +1,8 @@
 import itumulator.simulator.Actor;
 import itumulator.world.Location;
-import itumulator.world.NonBlocking;
 import itumulator.world.World;
 
-public class Fungi implements Actor, NonBlocking{
+public class Fungi implements Actor{
     private int lifetime; // Bestemmer hvor længe svampen kan leve, efter den bliver synlig.
      private boolean wasDay = false; // Holder styr på, om det allerede er dag. Bruges til at sikre, at svampens levetid kun ændres én gang pr. dag.
 

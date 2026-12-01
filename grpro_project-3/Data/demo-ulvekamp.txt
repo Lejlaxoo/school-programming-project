@@ -1,0 +1,4 @@
+3
+rabbit 1
+wolf 1
+wolf 1

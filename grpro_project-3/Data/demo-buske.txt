@@ -1,0 +1,4 @@
+7
+bear 1 (3,3)
+normalBush 3
+berry 4
