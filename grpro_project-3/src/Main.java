@@ -24,13 +24,14 @@ public class Main {
         int carcassWithFungiCount = 0;
 
         Random random = new Random(); 
-        try (Scanner scanner = new Scanner(new File("Data/demo-heleVerden.txt"))) {
+        try (Scanner scanner = new Scanner(new File("Data/demo-buske.txt"))) {
             size = scanner.nextInt();
             scanner.nextLine();
 
             while (scanner.hasNext()) {
                 String type = scanner.next();   // fx "grass", "burrow" eller "rabbit"
                 String range = scanner.next();  // fx "3-5" eller "4"
+                
                 boolean hasFungi = type.equals("carcass") && range.equals("fungi");
                 if (hasFungi) {
                     range = scanner.next();
@@ -59,13 +60,13 @@ public class Main {
                         coordinates = scanner.nextLine();
                     }
 
-                    if (coordinates.indexOf('(') != -1 &&
-                    coordinates.indexOf(',') != -1 &&
-                    coordinates.indexOf(')') != -1) {
+                    if (coordinates.indexOf('(') != -1 && coordinates.indexOf(',') != -1 &&
+                    coordinates.indexOf(')') != -1) { // tjekker om teksten indeholder ( komma og )
+                    // indexof finder indekst af disse teg og retnuere -1, hvis tegnet ikke findes. 
 
-                    String xText = coordinates.substring(
-                        coordinates.indexOf('(') + 1,
-                        coordinates.indexOf(',')
+                    String xText = coordinates.substring( // xkoordinatet udtrykkes om tekst
+                        coordinates.indexOf('(') + 1, // starter lige fter ()
+                        coordinates.indexOf(',') // stopper inden kommaet
                     );
 
                         String yText = coordinates.substring(
@@ -73,16 +74,16 @@ public class Main {
                             coordinates.indexOf(')')
                         );
 
-                        int x = Integer.parseInt(xText);
+                        int x = Integer.parseInt(xText); //omdanner x fra tkst til heltal
                         int y = Integer.parseInt(yText);
 
-                        Location bearLocation = new Location(x, y);
+                        Location bearLocation = new Location(x, y); // oprette placering og genne det i listen
                         bearLocations.add(bearLocation);
 
                     } else {
 
                         for (int i = 0; i < count; i++) {
-                            bearLocations.add(null);
+                            bearLocations.add(null); // bjørne har endu ikke fået tildelt en placering, så vi tilføjer null til listen.
                         }
                 }
 
@@ -153,8 +154,7 @@ public class Main {
             int y = random.nextInt(size);
             Location randomLocation = new Location(x, y);
 
-            while (!w.isTileEmpty(randomLocation) ||
-            w.containsNonBlocking(randomLocation)) {
+            while (!w.isTileEmpty(randomLocation) || w.containsNonBlocking(randomLocation)) {
                 x = random.nextInt(size);
                 y = random.nextInt(size);
                 randomLocation = new Location(x, y);
@@ -270,7 +270,7 @@ public class Main {
 
     private static int getRandomCount(String range, Random random) {
         String[] parts = range.split("-"); // deleter fx 6-8 i 6 og 8, så vi kan bruge dem som min og max
-        int min = Integer.parseInt(parts[0]); // laver vi 6 og 8 om yil int frodi de var strings før
+        int min = Integer.parseInt(parts[0]); // laver vi 6 og 8 om til int fordi de var strings før
         int max = Integer.parseInt(parts[1]);
         return random.nextInt(max - min + 1) + min; // Fx 6-8: vælger 0, 1 eller 2 og lægger 6 til, så resultatet bliver 6, 7 eller 8
     }

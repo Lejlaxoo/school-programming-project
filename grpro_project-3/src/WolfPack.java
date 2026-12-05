@@ -2,7 +2,7 @@ import java.util.ArrayList;
 import java.util.List; 
 
 public class WolfPack { 
-  private final List<Wolf> wolves = new ArrayList<>();
+    private final List<Wolf> wolves = new ArrayList<>();
     private Hole den;  // Flokkens fælles hule.
 
 

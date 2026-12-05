@@ -437,9 +437,9 @@ public class WolfTest {
 
         Wolf adult = new Wolf(pack){
             @Override
-                int rollForBaby() {
-                    return 24; // Kun denne testulv trækker altid 24
-                }
+            int rollForBaby() {
+                return 24; // Kun denne testulv trækker altid 24
+            }
         };
 
         Hole den = new Hole();

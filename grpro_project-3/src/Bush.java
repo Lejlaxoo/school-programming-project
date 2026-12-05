@@ -5,14 +5,15 @@ import java.awt.Color;
 import itumulator.executable.DisplayInformation;
 import itumulator.executable.DynamicDisplayInformationProvider;
 
-public class Bush implements Actor, DynamicDisplayInformationProvider  {
+public class Bush implements Actor, DynamicDisplayInformationProvider {
     private boolean isBerryBush;
     private int berries = 3;
-    private int turnsSinceRegrowth = 0; // Tæller, hvor mange ture der er gået, siden bærbusken sidst har fået et nyt bær.
+    private int turnsWithoutBerries = 0; // Tæller, hvor mange ture der er gået, siden bærbusken sidst har fået et nyt bær.
 
     public Bush (boolean isBerryBush) {   // true = bærbusk, false = almindelig busk.
         this.isBerryBush = isBerryBush; 
     } 
+
     public boolean eat() {
         if (isBerryBush) {
             if (berries > 0) {
@@ -21,15 +22,16 @@ public class Bush implements Actor, DynamicDisplayInformationProvider  {
             }
             return false;
         }
-        return true;
+        return true; // en almindelig busk kan altid spises, men forsvinder derefter.
     }
     @Override
     public void act(World world) {  // Busken får nye bær efter 5 ture.
         if (isBerryBush && berries < 3) {
-            turnsSinceRegrowth++;
-            if (turnsSinceRegrowth >= 5) {
+            turnsWithoutBerries++;
+            
+            if (turnsWithoutBerries >= 5) {
                 berries++;
-                turnsSinceRegrowth = 0;
+                turnsWithoutBerries = 0;
             }
         }
     }

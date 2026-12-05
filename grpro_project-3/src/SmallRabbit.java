@@ -13,7 +13,9 @@ public class SmallRabbit extends Animal {
         if (world.isDay()) {
             wakeUp(world);
         }
-         if (!world.isOnTile(this)) {
+
+        if (!world.isOnTile(this)) {
+            
             if(world.isNight()) {
                 wasNight = true;
             }
@@ -21,7 +23,7 @@ public class SmallRabbit extends Animal {
         }
 
         if(!updateAge(world)) {
-            return; // Afslutter metoden, hvis kaninen er død.
+            return; 
         }
 
         if(age >= 3){
@@ -34,7 +36,7 @@ public class SmallRabbit extends Animal {
 
             world.delete(this); // fjerne den lille kanin fra verdenen, da den nu bliver opgraderet til en stor kanin.
 
-            world.setTile(rabbitLocation, bigRabbit); // Opgraderer kaninen til en BigRabbit, hvis den er 3 år gammel.
+            world.setTile(rabbitLocation, bigRabbit); //  kaninen bliver til en BigRabbit, hvis den er 3 år gammel.
             return; // Afslutter metoden, da kaninen nu er blevet opgraderet.
         }
         

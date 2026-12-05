@@ -117,7 +117,7 @@ public abstract class Animal implements Actor {
     world.delete(this); // Fjern dyret.
     world.setTile(location, carcass); // Læg ådslet på samme felt.
 
-    return carcass; // Giv ådslet tilbage til hunt().
+    return carcass; 
 }
 
     public void updateEnergy(World world) {
@@ -208,7 +208,7 @@ public abstract class Animal implements Actor {
 
     public void sleepIfInHole(World world) { // får kaninne til at gå ind i hullet
         if (hole == null || !world.isOnTile(this)) {
-        return;
+            return;
         }
         Location rabbitLocation = world.getLocation(this);
         Location holeLocation = world.getLocation(hole);
@@ -220,7 +220,7 @@ public abstract class Animal implements Actor {
 
     public void wakeUp(World world) { // placerer kaninen påkortet igen
         if (world.isOnTile(this) || hole == null) { 
-        return; // kaninen er allerede vågen og stå på kortet ellers henter hullet placering(se næste linje)
+            return; // kaninen er allerede vågen og stå på kortet ellers henter hullet placering(se næste linje)
         }
         
         Location holeLocation = world.getLocation(hole);

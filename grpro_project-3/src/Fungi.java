@@ -4,42 +4,43 @@ import itumulator.world.World;
 
 public class Fungi implements Actor{
     private int lifetime; // Bestemmer hvor længe svampen kan leve, efter den bliver synlig.
-     private boolean wasDay = false; // Holder styr på, om det allerede er dag. Bruges til at sikre, at svampens levetid kun ændres én gang pr. dag.
+    private boolean wasDay = false; // Holder styr på, om det allerede er dag. Bruges til at sikre, at svampens levetid kun ændres én gang pr. dag.
 
-        public Fungi(int meat) { 
-            if (meat > 0) { // Et større ådsel giver svampen længere levetid
+    public Fungi(int meat) { 
+        if (meat > 0) { // Et større ådsel giver svampen længere levetid
                 lifetime = meat;
-            } else {
+        } else {
                 lifetime = 1; // Svampen får mindst 1 dags levetid.
-            }
-        } 
-        public boolean isAlive() { // Kontrollerer, om svampen stadig har levetid.
+        }
+    } 
+
+    public boolean isAlive() { // Kontrollerer, om svampen stadig har levetid.
         return lifetime > 0;
     }
 
     @Override 
-     public void act(World world) { 
-         if (!world.contains(this)) {
+    public void act(World world) { 
+        if (!world.contains(this)) {
             return;
         }
 
         if (world.isDay() && !wasDay) { 
             boolean spread = spreadToNearbyCarcass(world); //Svampen forsøger at sprede sig til andre ådsler.
 
-        if (!spread) {
-            lifetime--;
+            if (!spread) {
+                lifetime--;
             } 
 
-        if (!isAlive()) {
-             world.delete(this);
-            return;
+            if (!isAlive()) {
+                world.delete(this);
+                return;
             } 
         }  
        wasDay = world.isDay(); 
     } 
      
     private boolean spreadToNearbyCarcass(World world) { // Finder ådsler i nærheden, som svampen kan sprede sig til.
-          if (!world.isOnTile(this)) {
+        if (!world.isOnTile(this)) {
             return false;
         }
       

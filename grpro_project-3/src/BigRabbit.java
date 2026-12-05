@@ -24,7 +24,8 @@ public class BigRabbit extends Animal {
         if (world.isDay()) {
             wakeUp(world);
         }
-         if (!world.isOnTile(this)) {
+        
+        if (!world.isOnTile(this)) {
             if(world.isNight()) {
                 wasNight = true;
             }

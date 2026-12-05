@@ -31,7 +31,7 @@ public class RabbitTest {
     }
 
     @Test 
-    public void RabbitEatGrass(){
+    public void RabbitEatGrass() {
         BigRabbit rabbit = new BigRabbit(3, 5);
         Location location = new Location(0, 0);
 

@@ -52,32 +52,39 @@ public class BearTest {
 
     @Test
     public void bearEatsNormalBush() {
-        World world = new World(1);
+        World world = new World(2); // Større kort.
         Bear bear = new Bear();
-        NormalBush bush = new NormalBush();
-        Location location = new Location(0, 0);
+        Bush bush = new Bush(false);
+
+        Location bearLocation = new Location(0, 0);
+        Location bushLocation = new Location(1, 0);
+
         double energyBefore = bear.energy;
 
-        world.setTile(location, bush);
-        world.setTile(location, bear);
+        world.setDay();
+        world.setTile(bushLocation, bush);
+        world.setTile(bearLocation, bear);
 
         bear.act(world);
 
-        assertFalse(world.contains(bush)); // Den almindelige busk forsvinder
+        assertFalse(world.contains(bush)); // Busken forsvinder.
         assertEquals(energyBefore + 0.5, bear.energy);
     }
 
     @Test
     public void bearEatsThreeBerriesAndLeavesBushStanding() {
-        World world = new World(1);
+        World world = new World(2);
         Bear bear = new Bear();
-        BerryBush bush = new BerryBush();
-        Location location = new Location(0, 0);
+        Bush bush = new Bush(true);
+
+        Location bearlocation = new Location(0, 0);
+        Location bushLocation = new Location(1, 0);
+
         double energyBefore = bear.energy;
 
         world.setDay();
-        world.setTile(location, bush);
-        world.setTile(location, bear);
+        world.setTile(bushLocation, bush);
+        world.setTile(bearlocation, bear);
 
         bear.act(world);
         assertEquals(energyBefore + 1.5, bear.energy); // Første bær
@@ -88,7 +95,7 @@ public class BearTest {
 
         bear.act(world);
         assertEquals(energyBefore + 4.5, bear.energy); // Busken er nu tom
-        assertSame(bush, world.getNonBlocking(location)); // Busken står stadig
+        assertSame(bush, world.getTile(bushLocation)); // Busken står stadig
     }
 
     @Test
@@ -113,7 +120,7 @@ public class BearTest {
     }
 
     @Test
-    public void bearStaysWithinTerritoryOnFirstTurn() {
+    public void bearStaysWithinTerritorybeforeThirdTurn() {
         World world = new World(15);
         Bear bear = new Bear();
         Location start = new Location(5, 5);
@@ -121,15 +128,23 @@ public class BearTest {
         world.setTile(start, new Grass());
         world.setTile(start, bear);
         world.setDay();
+
         bear.act(world); // Bjørnen gemmer startfeltet som centrum og spiser græs
 
         world.move(bear, new Location(10, 5)); // Sæt bjørnen ved kanten
         bear.act(world); // Første dagtur uden mad
 
-        Location after = world.getLocation(bear);
-        assertNotEquals(new Location(10, 5), after); // Bjørnen flyttede sig
-        assertTrue(Math.abs(after.getX() - start.getX()) <= 5);
-        assertTrue(Math.abs(after.getY() - start.getY()) <= 5);
+        Location afterFirst = world.getLocation(bear);
+        assertNotEquals(new Location(10, 5), afterFirst); // Bjørnen flyttede sig
+        assertTrue(Math.abs(afterFirst.getX() - start.getX()) <= 5);
+        assertTrue(Math.abs(afterFirst.getY() - start.getY()) <= 5);
+
+        bear.act(world); // Anden dagtur uden mad.
+
+        Location afterSecond = world.getLocation(bear);
+
+        assertTrue(Math.abs(afterSecond.getX() - start.getX()) <= 5);
+        assertTrue(Math.abs(afterSecond.getY() - start.getY()) <= 5);
     }
 
     @Test

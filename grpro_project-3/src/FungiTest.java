@@ -1,9 +1,9 @@
-        import static org.junit.jupiter.api.Assertions.*;
-    import org.junit.jupiter.api.Test;
-    
-    import itumulator.world.Location;
-    import itumulator.world.World;
-    
+import static org.junit.jupiter.api.Assertions.*;
+import org.junit.jupiter.api.Test;
+   
+import itumulator.world.Location;
+import itumulator.world.World;
+  
     public class FungiTest {
     
         @Test
@@ -87,6 +87,56 @@
             assertFalse(world.contains(carcass));  // Kontrollerer, at ådslet er fjernet.
     
             assertSame(fungi, world.getTile(location));  // Kontrollerer, at svampen nu er placeret på kortet.
+        }
+
+        @Test
+        public void fungiSpreadsTwoTilesAway() {
+            World world = new World(5);
+            Fungi fungi = new Fungi(2);
+            Carcass carcass = new Carcass(2);
+
+            Location fungiLocation = new Location(0, 0);
+            Location carcassLocation = new Location(2, 0);
+
+            world.setTile(fungiLocation, fungi);
+            world.setTile(carcassLocation, carcass);
+
+            assertFalse(carcass.hasFungi()); // Ådslet har endnu ingen svamp.
+
+            world.setDay();
+            fungi.act(world);
+
+            assertTrue(carcass.hasFungi()); // Svampen har spredt sig.
+        }
+
+        @Test
+            public void largerCarcassGivesFungiLongerLifetime() {
+            World world = new World(2);
+
+            Carcass smallCarcass = new Carcass(1);
+            Carcass bigCarcass = new Carcass(2);
+
+            Fungi smallFungi = new Fungi(smallCarcass.getMeat());
+            Fungi bigFungi = new Fungi(bigCarcass.getMeat());
+
+            world.setTile(new Location(0, 0), smallFungi);
+            world.setTile(new Location(1, 0), bigFungi);
+
+            world.setDay();
+
+            smallFungi.act(world);
+            bigFungi.act(world);
+
+            assertFalse(world.contains(smallFungi)); // Den lille svamp dør.
+            assertTrue(world.contains(bigFungi)); // Den store svamp lever.
+
+            world.setNight();
+            bigFungi.act(world);
+
+            world.setDay();
+            bigFungi.act(world);
+
+            assertFalse(world.contains(bigFungi)); // Den store svamp dør.
         }
     }
 

@@ -35,7 +35,8 @@ public class CarcassTest {
         carcass.act(world);
 
         assertFalse(world.contains(carcass)); // Ådslet er fjernet.
-        assertNull(world.getTile(location)); // Feltet er tomt.
+        // Feltet er enten tomt eller indeholder en svamp.
+        assertTrue(world.getTile(location) == null || world.getTile(location) instanceof Fungi);
     }
 }
 

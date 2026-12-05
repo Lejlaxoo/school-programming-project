@@ -1,3 +1,5 @@
+import java.util.Random;
+
 import itumulator.simulator.Actor;
 import itumulator.world.World;
 import itumulator.world.Location;
@@ -12,15 +14,15 @@ public class Carcass implements Actor {
         meat = 1; // kødemængden for at ådsel
     }
 
-      public boolean hasFungi() {
-    return fungi != null;
+    public boolean hasFungi() {
+        return fungi != null;
     } 
 
     public void setFungi(Fungi fungi) { // Gemmer en svamp inde i ådslet.
-         if (this.fungi == null) {
-        this.fungi = fungi;
+        if (this.fungi == null) {
+            this.fungi = fungi;
+        }
     }
-}
 
     public Carcass(int amount ) { // hvor meget køde får en ådsel 
         if (amount <= 0) { // Kontrollerer, at ådslet får mindst 1 enhed kød.
@@ -45,16 +47,29 @@ public class Carcass implements Actor {
         }
 
         if(world.isDay() && !wasDay) {  // Kontrollerer, om det er dag, og om det ikke allerede er registreret som dag.
+            
+            growFungi(); 
+
             fresh --;
             if (isExpired()) {  // Hvis ådslets levetid er udløbet, fjernes det fra verdenen.
                 Location location = world.getLocation(this);
                 world.delete(this);
+                
                 if (fungi != null) {
-                     world.setTile(location, fungi);
+                    world.setTile(location, fungi);
                 }
                 return;
             }
         }
             wasDay = world.isDay();
     }
+
+    private void growFungi() {
+    Random random = new Random();
+
+    // Hvis ådslet ikke allerede har en svamp, er der 60 % chance for, at en svamp opstår.
+    if (!hasFungi() && random.nextInt(100) < 60) {
+        setFungi(new Fungi(meat));
+    }
+}
 }

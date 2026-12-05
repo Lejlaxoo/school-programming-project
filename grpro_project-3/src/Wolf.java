@@ -16,13 +16,13 @@ public class Wolf extends Animal {
     }
 
     public Wolf(WolfPack pack) {
-        this(pack, false);
+        this(pack, false); //opretter en voksen ulv.
     }
 
     public Wolf(WolfPack pack, boolean isBaby) {
         this.pack = pack;
         this.isBaby = isBaby;
-        pack.addWolf(this);
+        pack.addWolf(this); //tilføje baby ulven til flokken.
     }
 
     @Override
@@ -37,7 +37,7 @@ public class Wolf extends Animal {
         }
 
         if (world.isDay()) {
-            wakeUp(world);
+            wakeUp(world); 
         }
 
         if (!world.isOnTile(this)) {
@@ -48,7 +48,7 @@ public class Wolf extends Animal {
             return; // Vinderen har allerede spist kaninen.
         }
 
-        fight(world);
+        fight(world); // vi ser om ulven møder en anden ulv fra en anden flok.
 
         if (!world.contains(this)) {
             return; // Ulven tabte kampen.
@@ -57,7 +57,7 @@ public class Wolf extends Animal {
         buildHole(world);
 
         if (enterDenAtNight(world)) {
-            return; // Ulven var allerede tæt nok på hulen.
+            return; // stopper, hvis ulven er gået ned i hulen.
         }
 
         if (eatNearbyCarcass(world) || hunt(world)) {
@@ -74,7 +74,7 @@ public class Wolf extends Animal {
             }
         }
 
-        Hole den = pack.getDen();
+        Hole den = pack.getDen(); // henter flokken fælles hule.
 
         if (den == null) {
             moveTowardsPack(world);
@@ -120,8 +120,7 @@ public class Wolf extends Animal {
             return;
         }
 
-        Location denLocation =
-                availableLocations.get(random.nextInt(availableLocations.size()));
+        Location denLocation = availableLocations.get(random.nextInt(availableLocations.size()));
 
         Hole den = new Hole();
         world.setTile(denLocation, den);
@@ -129,10 +128,10 @@ public class Wolf extends Animal {
     }
 
     private boolean enterDenAtNight(World world) {
-        Hole den = pack.getDen();
+        Hole den = pack.getDen(); // hneter hulen.
 
         if (!world.isNight() || den == null) {
-            return false;
+            return false; // ulven kan gp ned om natten, hvis hule findes.
         }
 
         Location wolfLocation = world.getLocation(this);
@@ -142,7 +141,7 @@ public class Wolf extends Animal {
             return false; // Ulven er for langt væk til at gå ned.
         }
 
-        this.hole = den;     // Den arvede wakeUp() bruger dette felt.
+        this.hole = den;     // gemmer hulen, så wakeUp()ved hvor ulven skal komme op.
         world.remove(this); // Ulven går ned i hulen og lever stadig.
         return true;
     }
@@ -152,13 +151,14 @@ public class Wolf extends Animal {
             return; // Kun voksne ulve kan få unger.
         }
 
-         Hole den = pack.getDen();
+        Hole den = pack.getDen();
 
-            if (den == null || !world.contains(den)) {
+        if (den == null || !world.contains(den)) {
             return;
         }
-            Location denLocation = world.getLocation(den);
-            Location wolfLocation = world.getLocation(this);
+
+        Location denLocation = world.getLocation(den);
+        Location wolfLocation = world.getLocation(this);
 
         if (distance(wolfLocation, denLocation) > 1) {
             return;
@@ -167,12 +167,12 @@ public class Wolf extends Animal {
         if (rollForBaby() >= 25) {
             return; // 25 % chance for en unge.
         }
+
         List<Location> emptyLocations =
                 new ArrayList<>(world.getEmptySurroundingTiles(denLocation));
 
         if (!emptyLocations.isEmpty()) {
-            Location babyLocation =
-                    emptyLocations.get(random.nextInt(emptyLocations.size()));
+            Location babyLocation = emptyLocations.get(random.nextInt(emptyLocations.size()));
             world.setTile(babyLocation, new Wolf(pack, true));
         }
     }
@@ -181,19 +181,19 @@ public class Wolf extends Animal {
     private void moveTowardsPack(World world) {
         Location location = world.getLocation(this);
         Location nearestLocation = null;
-        int nearestDistance = Integer.MAX_VALUE;
+        int nearestDistance = Integer.MAX_VALUE;// maksværdien fordi vi endnu ikke ved, hvor langt væk den nærmetse ulv er.
 
         for (Wolf member : pack.getWolves()) {
             if (member == this || !world.contains(member) || !world.isOnTile(member)) {
                 continue; // Spring ulven selv og medlemmer uden placering over.
             }
 
-            Location memberLocation = world.getLocation(member);
-            int memberDistance = distance(location, memberLocation);
+            Location memberLocation = world.getLocation(member); //flokmedlemmet placering
+            int memberDistance = distance(location, memberLocation); // afstand mellem de to ulve
 
             if (memberDistance < nearestDistance) {
-                nearestDistance = memberDistance;
-                nearestLocation = memberLocation;
+                nearestDistance = memberDistance; // gemmer den korteste afstabd
+                nearestLocation = memberLocation; // gemmer den nærmeste ulve placering
             }
         }
 
@@ -211,20 +211,21 @@ public class Wolf extends Animal {
         List<Location> bestLocations = new ArrayList<>();
 
         for (Location neighbor : world.getEmptySurroundingTiles(location)) {
+            
             int newDistance = distance(neighbor, target);
 
             if (newDistance < bestDistance) {
                 bestDistance = newDistance;
-                bestLocations.clear();
+                bestLocations.clear(); // fjerner tidligere bedste placeringer, da vi har fundet en bedre.
                 bestLocations.add(neighbor);
+
             } else if (newDistance == bestDistance && newDistance < currentDistance) {
                 bestLocations.add(neighbor);
             }
         }
 
         if (!bestLocations.isEmpty()) {
-            Location nextLocation =
-                    bestLocations.get(random.nextInt(bestLocations.size()));
+            Location nextLocation = bestLocations.get(random.nextInt(bestLocations.size()));
             world.move(this, nextLocation);
         }
     }
@@ -242,10 +243,11 @@ public class Wolf extends Animal {
             Object animal = world.getTile(neighbor);
 
             if (animal instanceof Wolf rival && rival.pack != pack) {
+               
                 Wolf winner = chooseWinner(world, rival);
 
                 if (winner == this) {
-                    rival.die(world);
+                    rival.die(world); // modstanderen dør, hvis denne ulv vinder kampen.
                 } else {
                     die(world);
                 }
@@ -262,7 +264,7 @@ public class Wolf extends Animal {
             Object rabbit = world.getTile(rabbitLocation);
 
             if (!(rabbit instanceof SmallRabbit || rabbit instanceof BigRabbit)) {
-                continue;
+                continue; // springer feltet ove, hvsi der er ikke en kanin.
             }
 
             for (Location neighbor : world.getSurroundingTiles(rabbitLocation)) {
@@ -291,7 +293,7 @@ public class Wolf extends Animal {
     }
 
     private Wolf chooseWinner(World world, Wolf rival) {
-        int myPackSize = countLivingWolves(world);
+        int myPackSize = countLivingWolves(world); 
         int rivalPackSize = rival.countLivingWolves(world);
 
         if (myPackSize > rivalPackSize) {
@@ -302,8 +304,15 @@ public class Wolf extends Animal {
             return rival;
         }
 
-        return random.nextBoolean() ? this : rival;
+        
+        // vælger tilfældig vinder, hvis flokkene er lige store.
+         if (random.nextBoolean()) {
+            return this; // hvsi true, vinder ulv
+        } else {
+            return rival; // hvis false, vinder modstanderen.
+        }
     }
+    
 
     private int countLivingWolves(World world) {
         int count = 0;

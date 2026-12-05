@@ -3,7 +3,7 @@ import itumulator.world.Location;
 
 public class Bear extends Animal { 
 
-private static final int TERRITORY_RADIUS = 5;  // Bjørnens territorium har en radius på 5 felter.
+private static final int TERRITORY_RADIUS = 5;  // Bjørnens territorium har en radius på 5 felter. 
 private Location territoryCenter = null; // Midten af bjørnens territorium.
 private int turnsWithoutHunting = 0;
 
@@ -69,6 +69,7 @@ private int turnsWithoutHunting = 0;
                     }
             } 
     } 
+    
     private boolean eatBush(World world) {
         Location bearLocation = world.getLocation(this);
 
@@ -76,17 +77,17 @@ private int turnsWithoutHunting = 0;
             Object food = world.getTile(neighbor);
 
             if (food instanceof Bush bush && bush.eat()) {
-                energy += bush.getEnergyValue();
+                energy += bush.getEnergyValue(); // Giver bjørnen energi.
 
                 if (!bush.isBerryBush()) {
-                    world.delete(bush); // En almindelig busk forsvinder, når den spises.
-                } 
-                
-                return true; // Bjørnen spiser fra én busk pr. tur.
-            }
+                    world.delete(bush); // Almindelig busk forsvinder.
+                }
+
+            return true; // Bjørnen har spist fra én busk.
+            }   
         }
 
-        return false;
+        return false; 
     }
 } 
 
