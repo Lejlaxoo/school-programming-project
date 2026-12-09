@@ -7,8 +7,27 @@ import java.util.List;
 import java.util.Random;
 import java.util.Set;
 
+/**
+ * Repræsenterer græs i simulationen.
+ *
+ * Græs implementerer Actor og NonBlocking, hvilket betyder,
+ * at det kan udføre handlinger i simulationen og placeres
+ * på felter sammen med andre objekter.
+ *
+ * Græsset kan sprede sig til tilfældige ledige nabofelter,
+ * så der gradvist kan vokse nyt græs i verdenen.
+ */
 public class Grass implements Actor, NonBlocking {
 
+    /**
+     * Udfører græssets handlinger i simulationen.
+     *
+     * Græsset undersøger de omkringliggende felter og vælger
+     * tilfældigt et ledigt felt. Hvis feltet ikke allerede
+     * indeholder et NonBlocking-objekt, placeres der nyt græs.
+     *
+     * @param world Den verden, som græsset befinder sig i.
+     */
     @Override
     public void act(World world) { // den her actmetode, er til at græsset sprede sig.
 

@@ -10,7 +10,34 @@ import java.util.List;
 import java.util.Random;
 import java.util.Scanner;
 
+/**
+ * Indeholder programmets startpunkt og oprettelsen af simulationen.
+ *
+ * Klassen indlæser en inputfil med information om verdenens størrelse
+ * og antallet af forskellige aktører og objekter.
+ * Ud fra inputfilen oprettes verdenen, hvorefter græs, dyr, buske,
+ * huller, ådsler og svampe placeres på tilfældige eller specificerede
+ * positioner.
+ *
+ * Klassen sørger også for at tildele de forskellige objekter
+ * deres visuelle repræsentation i simulationen.
+ */
 public class Main {
+    
+    /**
+     * Starter programmet og opretter simulationen.
+     *
+     * Først indlæses information fra inputfilen, herunder
+     * verdenens størrelse og antallet af de forskellige objekter.
+     * Derefter oprettes verdenen, og de forskellige aktører og
+     * objekter placeres på kortet.
+     *
+     * Hvis inputfilen ikke kan findes, udskrives en fejlmeddelelse,
+     * og programmet afsluttes.
+     *
+     * @param args Kommandolinjeargumenter. Anvendes ikke i programmet.
+     * @throws FileNotFoundException Hvis inputfilen ikke kan findes.
+     */
     public static void main(String[] args) throws FileNotFoundException {
         int size;
         int grassCount = 0;
@@ -268,6 +295,20 @@ public class Main {
     }
         
 
+    /**
+     * Udregner et tilfældigt heltal inden for et angivet interval.
+     *
+     * Intervallet angives som en tekststreng med formatet
+     * "min-max". Både minimum- og maksimumværdien er inkluderet
+     * i det mulige resultat.
+     *
+     * @param range Intervallet angivet som en tekststreng,
+     *              eksempelvis "3-5".
+     * @param random Random-objekt, der bruges til at generere
+     *               det tilfældige tal.
+     * @return Et tilfældigt heltal mellem intervallets minimum
+     *         og maksimum, inklusive begge værdier.
+     */
     private static int getRandomCount(String range, Random random) {
         String[] parts = range.split("-"); // deleter fx 6-8 i 6 og 8, så vi kan bruge dem som min og max
         int min = Integer.parseInt(parts[0]); // laver vi 6 og 8 om til int fordi de var strings før
@@ -275,6 +316,15 @@ public class Main {
         return random.nextInt(max - min + 1) + min; // Fx 6-8: vælger 0, 1 eller 2 og lægger 6 til, så resultatet bliver 6, 7 eller 8
     }
 
+    /**
+     * Opretter et hul på en bestemt position i verdenen.
+     * Hullet placeres på det angivne felt og tilføjes samtidig
+     * til Animal-klassens fælles liste over huller, så dyrene
+     * kan finde og benytte det.
+     *
+     * @param world Den verden, som hullet skal placeres i.
+     * @param place Positionen, hvor hullet skal oprettes.
+     */
     private static void holeDigging(World world, Location place) { // kaninen hul der allerede ligger på kortet når stimulation begynder og kan kaniner bruger det her hul til fx sove
         Hole hole = new Hole();
         world.setTile(place, hole);

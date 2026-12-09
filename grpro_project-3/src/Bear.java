@@ -1,24 +1,67 @@
 import itumulator.world.World;
 import itumulator.world.Location;
 
+/**
+ * Repræsenterer en bjørn i simulationen.
+ *
+ * Bjørnen kan jage andre dyr, spise ådsler, buske og græs.
+ * Den har et territorium, som den normalt bevæger sig inden for.
+ * Hvis bjørnen ikke finder mad gennem flere ture, begynder den
+ * at bevæge sig frit og dør til sidst af sult.
+ */
+
 public class Bear extends Animal { 
 
+/**
+ * Den maksimale afstand fra territoriets centrum,
+ * som bjørnen må bevæge sig inden for.
+ */
 private static final int TERRITORY_RADIUS = 5;  // Bjørnens territorium har en radius på 5 felter. 
-private Location territoryCenter = null; // Midten af bjørnens territorium.
+
+/**
+ * Positionen for centrum af bjørnens territorium.
+ */
+private Location territoryCenter = null; // Midten af bjørnens territorium. 
+
+/**
+ * Antallet af dagture, hvor bjørnen ikke har fundet mad.
+ */
 private int turnsWithoutHunting = 0;
 
-        
+    /**
+     * Gemmer bjørnens startposition som centrum for dens territorium.
+     * Positionen gemmes kun første gang metoden kaldes.
+     *
+     * @param world Den verden, som bjørnen befinder sig i.
+     */
     private void setTerritoryCenter(World world) { // Gemmer bjørnens startposition.
         if (territoryCenter == null) {
             territoryCenter = world.getLocation(this);
         }
     }
 
+    /**
+     * Angiver den mængde kød, som bjørnen efterlader,
+     * når den dør.
+     *
+     * @return Bjørnens kødmængde, som er 6.
+     */
     @Override
     protected int getMeatAmount() {
         return 6;
     }
 
+    /**
+     * Udfører bjørnens handlinger i simulationen.
+     *
+     * Bjørnen forsøger først at spise et nærliggende ådsel,
+     * jage et dyr, spise fra en busk eller spise græs.
+     * Hvis den ikke finder mad, øges dens sulttæller i dagtimerne.
+     * Efter tre ture uden mad bevæger den sig frit for at lede
+     * efter føde. Efter ti dagture uden mad dør den.
+     *
+     * @param world Den verden, som bjørnen befinder sig i.
+     */
     @Override
     public void act(World world) { 
         setTerritoryCenter(world); // Sørger for at gemme startpositionen.
@@ -48,6 +91,15 @@ private int turnsWithoutHunting = 0;
         }
 
     } 
+
+    /**
+     * Flytter bjørnen til et tilfældigt ledigt nabofelt
+     * inden for dens territorium.
+     * Hvis der ikke findes et ledigt nabofelt inden for
+     * territoriet, bliver bjørnen stående.
+     *
+     * @param world Den verden, som bjørnen befinder sig i.
+     */
     private void moveWithinTerritory(World world) {  // Flytter bjørnen tilfældigt inden for dens territorium.
         Location currentLocation = world.getLocation(this); 
 
@@ -70,6 +122,15 @@ private int turnsWithoutHunting = 0;
             } 
     } 
     
+    /**
+     * Forsøger at spise fra en busk på et af de omkringliggende felter.
+     * Hvis bjørnen finder en busk, der kan spises fra, får den energi.
+     * Almindelige buske fjernes efterfølgende, mens bærbuske bevares.
+     *
+     * @param world Den verden, som bjørnen befinder sig i.
+     * @return true hvis bjørnen spiste fra en busk,
+     *         ellers false.
+     */
     private boolean eatBush(World world) {
         Location bearLocation = world.getLocation(this);
 

@@ -1,13 +1,38 @@
 import itumulator.world.Location;
 import itumulator.world.World;
 
+/**
+ * Repræsenterer en lille kanin i verdenen.
+ * 
+ * En lille kanin kan bevæge sig rundt, spise græs, finde huller
+ * og sove om natten. Når den bliver 3 år gammel, opgraderes den
+ * til en {@link BigRabbit}.
+ */
 public class SmallRabbit extends Animal {
 
+    /**
+     * Returnerer den mængde kød, som kaninen giver, når den dør.
+     *
+     * @return 1, da en lille kanin giver 1 enhed kød.
+     */
     @Override
     protected int getMeatAmount() {
         return 1; // En lille kanin giver 1 kød.
     }
 
+    /**
+     * Udfører kaninens handlinger i verdenen.
+     *
+     * Om dagen vågner kaninen, bevæger sig rundt og forsøger at spise
+     * græs. Om natten forsøger den at finde et hul og sove i det.
+     * Når kaninen når en alder på 3 år, bliver den erstattet af en
+     * {@link BigRabbit}, hvor alder, energi og hulreference overføres.
+     *
+     * Kaninen dør, hvis dens energi når 0 eller mindre, eller hvis
+     * den går tre dagture uden at finde mad.
+     *
+     * @param world den verden, som kaninen befinder sig i
+     */
     @Override
     public void act(World world) {
         if (world.isDay()) {

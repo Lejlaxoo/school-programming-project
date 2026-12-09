@@ -5,20 +5,57 @@ import java.util.List;
 import java.util.Random;
 import java.util.Set;
 
+/**
+ * Repræsenterer en voksen kanin i simulationen.
+ *
+ * BigRabbit kan bevæge sig rundt, spise græs, reproducere sig
+ * og søge ly i et hul om natten.
+ * Kaninen dør, hvis dens energi når nul, eller hvis den ikke
+ * har spist i tre dagture.
+ */
 public class BigRabbit extends Animal {
 
+    /**
+     * Angiver, om kaninen allerede har reproduceret i den
+     * aktuelle nattecyklus.
+     */
     private boolean hasReproduced = false; 
 
+    /**
+     * Opretter en voksen kanin med en bestemt alder og energi.
+     *
+     * @param age Kaninens startalder.
+     * @param energy Kaninens starte energiniveau.
+     */
     public BigRabbit(int age, double energy) {
         this.age = age;
         this.energy = energy;
     }
 
+    /**
+     * Angiver den mængde kød, som kaninen efterlader,
+     * når den dør.
+     *
+     * @return Kaninens kødmængde, som er 2.
+     */
     @Override
     protected int getMeatAmount() {
         return 2; 
     }
 
+    /**
+     * Udfører kaninens handlinger i simulationen.
+     *
+     * Om dagen vågner kaninen og bevæger sig rundt for at finde
+     * græs. Om natten forsøger den at reproducere sig og søge
+     * ly i et hul.
+     *
+     * Kaninens alder og energi opdateres undervejs.
+     * Den dør, hvis energien når nul, eller hvis den ikke har
+     * spist i tre dagture.
+     *
+     * @param world Den verden, som kaninen befinder sig i.
+     */
     @Override
     public void act(World world) {
         if (world.isDay()) {
@@ -66,6 +103,17 @@ public class BigRabbit extends Animal {
         wasNight = world.isNight(); 
     }   
 
+    /**
+     * Forsøger at reproducere kaninen ved at oprette en ny
+     * SmallRabbit på et tilfældigt ledigt nabofelt.
+     * Hvis der ikke findes ledige nabofelter, bliver der
+     * ikke oprettet en unge.
+     *
+     * Kaninen kan kun reproducere én gang i den aktuelle
+     * nattecyklus.
+     *
+     * @param world Den verden, som kaninen befinder sig i.
+     */
     public void reproduce(World world) {
         Location location = world.getLocation(this);
 
