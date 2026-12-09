@@ -3,6 +3,17 @@ import itumulator.world.Location;
 import itumulator.world.World;
 import java.util.*;
 
+/**
+ * Abstrakt grundklasse for alle dyr i simulationen.
+ * 
+ * Klassen indeholder fælles funktionalitet for dyr, herunder
+ * bevægelse, alder, energi, fødeindtagelse, død og håndtering
+ * af huller, hvor dyrene kan sove.
+ * 
+ * De enkelte dyretyper skal selv implementere deres handlinger
+ * i act() og angive deres egen kødmængde i getMeatAmount().
+ */
+
 public abstract class Animal implements Actor {
     protected int age; 
     protected double energy; 
@@ -11,17 +22,44 @@ public abstract class Animal implements Actor {
     protected int dayTurnsWithoutFood = 0;
     protected static ArrayList<Hole> holes = new ArrayList<>();
     
+    /**
+     * Opretter et nyt dyr med standardværdier.
+     * Dyret starter med en alder på 0, en energi på 10
+     * og uden et tilknyttet hul.
+     */
+
     public Animal() {
         this.age = 0; 
         this.energy = 10; 
         this.hole = null;
     }  
 
+    /**
+     * Udfører dyrets handlinger i simulationen.
+     * Implementeres individuelt af de forskellige dyretyper.
+     *
+     * @param world Den verden, som dyret befinder sig i.
+     */
+
     @Override 
     public abstract void act(World world);
-
+    
+    /**
+     * Angiver, hvor meget kød dyret efterlader, når det dør.
+     * Implementeres individuelt af de forskellige dyretyper.
+     *
+     * @return Mængden af kød, som dyret efterlader.
+     */
     protected abstract int getMeatAmount(); // Hvert dyr angiver sin egen meatamount.
 
+    /**
+     * Opdaterer dyrets alder, når en ny dag begynder.
+     * Hvis dyret når en alder på 12, dør det.
+     * Dyrets energi opdateres også ved starten af en ny dag.
+     *
+     * @param world Den verden, som dyret befinder sig i.
+     * @return true hvis dyret stadig er i live, ellers false.
+     */
 
     public boolean updateAge(World world) {
         if (world.isDay() && wasNight) { // Hvis det er dag nu, og det var nat ved sidste tur, er en ny dag begyndt.
@@ -36,7 +74,14 @@ public abstract class Animal implements Actor {
         }
         return true; // Returnerer true, hvilket indikerer, at kaninen stadig lever og kan fortsætte med at handle i denne tur.
     } 
-        
+    
+    /**
+     * Flytter dyret til en tilfældig ledig naboposition.
+     * Hvis der ikke er nogen ledige nabofelter, bliver dyret stående.
+     *
+     * @param world Den verden, som dyret befinder sig i.
+     */
+
     public void moveRandomly(World world) {
         Location location = world.getLocation(this);
 
@@ -53,6 +98,14 @@ public abstract class Animal implements Actor {
 
         }
     }
+    /**
+     * Forsøger at spise græs på dyrets nuværende position.
+     * Hvis der ligger græs på positionen, fjernes det, og dyret
+     * får ét ekstra energipoint.
+     *
+     * @param world Den verden, som dyret befinder sig i.
+     * @return true hvis dyret spiste græs, ellers false.
+     */
 
     public boolean eatGrass(World world){
         Location location = world.getLocation(this); // henter locationen af dyret
@@ -66,6 +119,17 @@ public abstract class Animal implements Actor {
         } 
         return false;
     }
+
+     /**
+     * Forsøger at jage et dyr på et af de omkringliggende felter.
+     * Små og store kaniner kan jages af alle dyr, mens bjørne
+     * også kan jage andre dyr.
+     * Hvis jagten lykkes, dræbes byttet, og jægeren spiser
+     * det efterladte ådsel.
+     *
+     * @param world Den verden, som dyret befinder sig i.
+     * @return true hvis dyret fangede et bytte, ellers false.
+     */ 
 
     public boolean hunt(World world) {
         Location location = world.getLocation(this); // Find jægerens felt.
@@ -94,6 +158,17 @@ public abstract class Animal implements Actor {
         return false; // Ingen af nabofelterne havde et dyr, jægeren kunne fange.
     }
     
+     /**
+     * Dræber dyret og erstatter det med et ådsel på dets position.
+     * Hvis dyret befinder sig i et hul, placeres ådslet på hullets
+     * position. Hvis dyret allerede er fjernet fra verdenen,
+     * oprettes der ikke et nyt ådsel.
+     *
+     * @param world Den verden, som dyret befinder sig i.
+     * @return Det oprettede ådsel, eller null hvis der ikke
+     *         kunne oprettes et ådsel.
+     */
+
     public Carcass die(World world) {
     if (!world.contains(this)) { // Undgå at det samme dyr dør flere gange.
         return null;
@@ -120,6 +195,15 @@ public abstract class Animal implements Actor {
     return carcass; 
 }
 
+    /**
+     * Opdaterer dyrets energi ud fra dets alder.
+     * Dyr mellem 1 og 5 dage har 10 energi, dyr mellem
+     * 6 og 10 dage har 5 energi, og dyr på 11 dage har
+     * 2 energi. Dyr uden for disse aldersintervaller dør.
+     *
+     * @param world Den verden, som dyret befinder sig i.
+     */
+
     public void updateEnergy(World world) {
         if ( age >= 1 && age <= 5) {
             energy = 10;
@@ -133,6 +217,14 @@ public abstract class Animal implements Actor {
         }
     }
 
+     /**
+     * Forsøger at grave et nyt hul eller benytte et eksisterende hul
+     * på dyrets nuværende position.
+     * Hvis dyret allerede har et hul, foretages der ingen handling.
+     *
+     * @param world Den verden, som dyret befinder sig i.
+     */
+
     public void holeDigging(World world){
         if(hole != null) {
             return; // Kaninen har allerede et kaninhul, så den kan ikke grave et nyt.  
@@ -145,9 +237,12 @@ public abstract class Animal implements Actor {
             Object thing = world.getNonBlocking(location); // "thing" er navnet på det non-blocking object, der ligger på samme felt, fx thing kan peger på græs hvis der ligger græs der
             
             if (thing instanceof Hole hole) { // her sprøge vi om obejkete er et kaninenhul, hvis det er et hul, så bruger kaninen det og hvis det er fx græs sletter koden det og graver et nyt hul
+                if (!holes.contains(hole)) { // tjekker om hullet allerede er i listen over huller, hvis ikke tilføjes det
+                  return; // Kaninen har fundet et eksisterende hul, så den behøver ikke grave et nyt.
+                }
+                
                 this.hole = hole;
-                addHole(hole);
-                return;
+                return; // Kaninen har fundet et eksisterende hul, så den behøver ikke grave et nyt.
             }
             world.delete(thing);
         }
@@ -158,6 +253,16 @@ public abstract class Animal implements Actor {
         hole = newHole; // Gemmer referencen til kaninhullet i kaninen, så den ved, at den har et kaninhul.
         addHole(newHole); 
     }
+
+    /**
+     * Tildeler dyret et eksisterende hul eller lader det grave et nyt.
+     * Hvis dyret allerede har et hul, foretages der ingen handling.
+     * Der er 50 procent sandsynlighed for at vælge et eksisterende hul,
+     * hvis listen over huller ikke er tom.
+     *
+     * @param Holes Listen over eksisterende huller.
+     * @param world Den verden, som dyret befinder sig i.
+     */
 
     public void findHole(ArrayList<Hole> Holes, World world) { //World world, så metoden får adgeng til den verden kaninen befinder sig i. 
         if(hole != null) {
@@ -172,11 +277,26 @@ public abstract class Animal implements Actor {
         } 
     } 
 
+    /**
+     * Tilføjer et hul til den fælles liste over huller,
+     * hvis det ikke allerede findes i listen.
+     *
+     * @param hole Hullet, der skal tilføjes.
+     */
+
     public static void addHole(Hole hole) { // tilføjer kun hullet hvis listen ikke allerede indeholder det
     if (!holes.contains(hole)) {
         holes.add(hole);
     }
     }
+
+    /**
+     * Sørger for, at dyret får tildelt et hul.
+     * Hvis dyret ikke allerede har et hul, forsøges det at finde
+     * et eksisterende hul eller grave et nyt.
+     *
+     * @param world Den verden, som dyret befinder sig i.
+     */
 
     public void getHole(World world) { // sikre at kaninen får tildelt et hul.
         if (hole != null) {
@@ -184,7 +304,15 @@ public abstract class Animal implements Actor {
         }
         findHole(holes, world);
     }
- 
+
+     /**
+     * Flytter dyret i retning af dets tilknyttede hul.
+     * Dyret flyttes højst én gang, og kun hvis der findes
+     * et ledigt nabofelt, som bringer det tættere på hullet.
+     *
+     * @param world Den verden, som dyret befinder sig i.
+     */
+
     public void moveTowardHole(World world) {
         if (hole == null) {
             return;
@@ -206,6 +334,14 @@ public abstract class Animal implements Actor {
         }
     }
 
+    /**
+     * Fjerner dyret midlertidigt fra kortet, hvis det står
+     * på samme position som dets hul.
+     * Dyret betragtes stadig som levende.
+     *
+     * @param world Den verden, som dyret befinder sig i.
+     */
+
     public void sleepIfInHole(World world) { // får kaninne til at gå ind i hullet
         if (hole == null || !world.isOnTile(this)) {
             return;
@@ -217,6 +353,14 @@ public abstract class Animal implements Actor {
         world.remove(this); // remove = væk fra kortet, men stadig i liv (delete = død) // den gå ned i hullet og fjernes midertiigt
         }
     }
+
+     /**
+     * Placerer dyret tilbage på kortet efter søvn.
+     * Hvis hullets position er ledig, placeres dyret direkte der.
+     * Ellers forsøges det at placere dyret på et ledigt nabofelt.
+     *
+     * @param world Den verden, som dyret befinder sig i.
+     */
 
     public void wakeUp(World world) { // placerer kaninen påkortet igen
         if (world.isOnTile(this) || hole == null) { 
@@ -237,6 +381,16 @@ public abstract class Animal implements Actor {
         }
     }
 
+     /**
+     * Spiser et angivet ådsel og øger dyrets energi
+     * ud fra ådslets kødmængde.
+     * Bjørne får dobbelt så meget energi som andre dyr.
+     * Ådslet fjernes fra verdenen efter indtagelse.
+     *
+     * @param world Den verden, som dyret befinder sig i.
+     * @param carcass Det ådsel, som dyret forsøger at spise.
+     */
+
     protected void eatCarcass(World world, Carcass carcass) {
      if (carcass == null || !world.contains(carcass)) {  // Kontrollerer, om ådslet findes i verdenen.
         return; // Stopper, hvis ådslet ikke findes.
@@ -251,6 +405,15 @@ public abstract class Animal implements Actor {
 
         world.delete(carcass); // Hele ådslet er spist.
     }
+
+     /**
+     * Undersøger, om der ligger et ådsel på et af dyrets nabofelter.
+     * Hvis et ådsel findes, spiser dyret det og flytter til feltet.
+     *
+     * @param world Den verden, som dyret befinder sig i.
+     * @return true hvis dyret fandt og spiste et ådsel,
+     *         ellers false.
+     */
 
     protected boolean eatNearbyCarcass(World world) {
          if (!world.isOnTile(this)) {
