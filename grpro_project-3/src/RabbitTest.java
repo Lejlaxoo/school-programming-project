@@ -285,7 +285,7 @@ public class RabbitTest {
         assertSame(rabbit, world.getTile(location)); //kaninen står på samme felt 
 
     }
-
+    @Test 
     public void rabbitKeepsItsExistingHole() {
         SmallRabbit rabbit = new SmallRabbit();
         Hole hole = new Hole();
@@ -301,7 +301,7 @@ public class RabbitTest {
         assertSame(hole, rabbit.hole); // Kaninen beholder sit oprindelige hul
         assertFalse(world.containsNonBlocking(rabbitLocation)); // Der er ikke gravet et nyt hul på kaninens felt
     }
-
+    @Test 
     public void rabbitWakesUpOnHoleTile() {
         SmallRabbit rabbit = new SmallRabbit();
         Hole hole = new Hole();
