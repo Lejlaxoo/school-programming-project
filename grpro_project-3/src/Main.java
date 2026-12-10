@@ -51,7 +51,7 @@ public class Main {
         int carcassWithFungiCount = 0;
 
         Random random = new Random(); 
-        try (Scanner scanner = new Scanner(new File("Data/demo-buske.txt"))) {
+        try (Scanner scanner = new Scanner(new File("Data/demo-heleVerden.txt"))) {
             size = scanner.nextInt();
             scanner.nextLine();
 
